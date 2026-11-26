@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Weeknote · 周报</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#26303d;--ink:#e6edf3;--dim:#8b949e;--accent:#4f9cf9}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC",sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+  form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+  input,select{background:#0d1117;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:14px}
+  button{background:var(--accent);color:#0d1117;border:none;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 8px;color:var(--accent)}
+  ul{margin:0;padding-left:18px}
+  li{margin:4px 0}
+  .finding{color:#f0883e;font-size:13px}
+  .muted{color:var(--dim);font-size:13px}
+  a{color:var(--accent);text-decoration:none;margin-right:14px}
+  .err{background:#3d1d1f;color:#ffb4b4;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Weeknote</h1>
+  <div class="sub">周报 {{ week }} · {{ report.items_total }} 项 · 扣分 {{ report.penalty_total }} · 记录截止 {{ today }}</div>
+
+  {% if error %}<div class="err">输入不合法，检查周号或事项名。</div>{% endif %}
+
+  <form method="post" action="/compose">
+    <input name="week" value="{{ week }}">
+    <button type="submit">生成本周周报</button>
+    <span class="muted">{% if saved %}已存 {{ saved[1] }} 分{% else %}还没成文{% endif %}</span>
+  </form>
+
+  <form method="post" action="/add">
+    <input name="title" placeholder="补一条事项" style="flex:1;min-width:240px">
+    <select name="source"><option>task</option><option>git</option><option>calendar</option><option>manual</option></select>
+    <select name="status"><option>doing</option><option>done</option><option>todo</option></select>
+    <input name="day" value="{{ today }}" size="10">
+    <button class="ghost" type="submit" style="background:#21262d;color:var(--ink);border:1px solid var(--line)">记一笔</button>
+  </form>
+
+  <div class="card"><h2>结果</h2><ul>{% for x in report.done %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  <div class="card"><h2>进展</h2><ul>{% for x in report.doing %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  <div class="card"><h2>风险</h2><ul>{% for x in report.risks %}<li>{{ x }}</li>{% endfor %}</ul></div>
+  <div class="card"><h2>下周</h2><ul>{% for x in report.next %}<li>{{ x }}</li>{% endfor %}</ul></div>
+
+  {% if report.findings %}
+  <div class="card"><h2>扣分明细</h2>
+    {% for f in report.findings %}<div class="finding">{{ f.rule_id }} -{{ f.penalty }} · {{ f.message }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <p><a href="/export.md?week={{ week }}">导出 Markdown</a><a href="/health">健康检查</a></p>
+</div>
+</body>
+</html>

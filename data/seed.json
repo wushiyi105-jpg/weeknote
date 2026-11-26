@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {"source": "task", "title": "上线客户门户 v2", "detail": "灰度 20% 用户，回滚开关已验", "status": "done", "updated_on": "2026-11-24"},
+    {"source": "git", "title": "上线客户门户v2", "detail": "合并 3 个 PR，改动 412 行", "status": "done", "updated_on": "2026-11-25"},
+    {"source": "task", "title": "修掉开票页金额四舍五入", "detail": "对齐财务口径，补 2 条回归", "status": "done", "updated_on": "2026-11-26"},
+    {"source": "task", "title": "接入企业微信通知", "detail": "消息模板待审批", "status": "doing", "updated_on": "2026-11-25"},
+    {"source": "calendar", "title": "和设计对齐空状态文案", "detail": "会议 45 分钟，结论：去掉感叹号", "status": "doing", "updated_on": "2026-11-23"},
+    {"source": "task", "title": "整理埋点口径", "detail": "等数据组给字段字典", "status": "todo", "updated_on": "2026-11-02"},
+    {"source": "task", "title": "写 12 月路线图", "detail": "先列三个必做项", "status": "todo", "updated_on": "2026-11-24"},
+    {"source": "calendar", "title": "复盘 11 月留存下滑", "detail": "结论：新手引导第 3 步流失 18%", "status": "done", "updated_on": "2026-11-21"}
+  ]
+}
