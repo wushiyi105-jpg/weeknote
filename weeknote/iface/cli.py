@@ -95,7 +95,7 @@ def report(week: str = typer.Option("", help="2026-W48，默认本周"), db: Pat
     console.print(f"合计扣分 {report_obj.penalty_total}")
 
 
-@app.command()
+@app.command("compose")
 def compose_cmd(week: str = typer.Option("", "--week"), db: Path = typer.Option(None)) -> None:
     """成文并落库（有 key 走模型，否则离线模板）。"""
     s = _settings(db)
@@ -108,7 +108,6 @@ def compose_cmd(week: str = typer.Option("", "--week"), db: Path = typer.Option(
     console.print(text)
 
 
-app.command(name="compose")(compose_cmd)
 
 
 @app.command()
@@ -144,12 +143,6 @@ def serve(port: int = typer.Option(None), db: Path = typer.Option(None)) -> None
 
     s = _settings(db, port)
     uvicorn.run(create_app(s), host="127.0.0.1", port=s.port)
-
-
-@app.command()
-def web(db: Path = typer.Option(None), port: int = typer.Option(None)) -> None:
-    """同 serve。"""
-    serve(port=port, db=db)
 
 
 if __name__ == "__main__":
