@@ -51,6 +51,9 @@ Yes. The offline template assembles the four sections; scoring stays the same.
 **Where is the data?**
 Local SQLite at `data/weeknote.db`, override with `--db`.
 
+**Was the Docker image verified?**
+Docker is not installed on the build machine, so `docker build .` was not run and the image is unverified; only the Dockerfile and ports were checked statically.
+
 ## Commands
 
 See the Chinese README (`README.md`) for the command table with flags; every command supports `--help`.
@@ -63,14 +66,14 @@ FastAPI + Uvicorn, Jinja2, pydantic / pydantic-settings, httpx, Typer + Rich, SQ
 
 ```mermaid
 graph LR
-  A[task] --> M[本地归并]
+  A[task] --> M[local merge]
   B[git] --> M
   C[calendar] --> M
   D[manual] --> M
-  M --> R[规则：重复 / 停滞 / 空段 / 字数]
-  R --> P[模型成文 或 离线模板]
-  P --> G[数字守卫]
-  G --> O[四段周报 + SQLite]
+  M --> R[rules: duplicate / stale / empty / length]
+  R --> P[model write-up or offline template]
+  P --> G[number guard]
+  G --> O[four-part weekly report + SQLite]
 ```
 
 ## Layout

@@ -115,8 +115,6 @@ def compose_cmd(week: str = typer.Option("", "--week"), db: Path = typer.Option(
     console.print(text)
 
 
-
-
 @app.command()
 def jobs(
     week: str = typer.Option("", help="排哪一周的提醒"),
