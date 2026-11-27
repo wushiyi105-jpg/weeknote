@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY weeknote ./weeknote
+COPY data ./data
 COPY templates ./templates
 COPY prompts ./prompts
 COPY migrations ./migrations
@@ -26,6 +27,7 @@ COPY --from=builder /install /usr/local
 COPY --from=builder /app/templates ./templates
 COPY --from=builder /app/prompts ./prompts
 COPY --from=builder /app/weeknote ./weeknote
+COPY --from=builder /app/data ./data
 COPY --from=builder /app/migrations ./migrations
 COPY --from=builder /app/alembic.ini ./
 
