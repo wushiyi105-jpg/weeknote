@@ -14,6 +14,9 @@ class InMemoryStore:
     def list_until(self, end: date) -> list[Entry]:
         return []
 
+    def list_entries(self, start: date, end: date) -> list[Entry]:
+        return []
+
     def save_report(self, week: str, body: str, penalty_total: int) -> None:
         return None
 
