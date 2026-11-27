@@ -15,6 +15,7 @@ from ..adapters.notify import WebhookNotifier
 from ..adapters.store import SqliteStore
 from ..app.jobs import enqueue_friday, run_due
 from ..app.run import PROMPT, build_for, compose
+from ..app.weekly import build_weekly
 from ..config import Settings
 from ..config import settings as default_settings
 from ..doctor import main as doctor_main
@@ -74,8 +75,13 @@ def add(
 
 
 @app.command()
-def report(week: str = typer.Option("", help="2026-W48，默认本周"), db: Path = typer.Option(None)) -> None:
-    """看四段结构与扣分。"""
+def report(
+    week: str = typer.Option("", help="2026-W48，默认本周"),
+    role: str = typer.Option("product", help="product / ops / dev"),
+    out: Path = typer.Option(None, help="输出 Markdown；不填看终端表格"),
+    db: Path = typer.Option(None),
+) -> None:
+    """看四段结构与扣分；--out 直接出可发周报。"""
     s = _settings(db)
     w = week or date.today().strftime("%G-W%V")
     try:
@@ -83,6 +89,12 @@ def report(week: str = typer.Option("", help="2026-W48，默认本周"), db: Pat
     except ValueError as exc:
         console.print(f"[red]{exc}[/]")
         raise typer.Exit(code=2) from exc
+    if out:
+        body = build_weekly(_store(s), report_obj, w, date.today(), role)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(body, encoding="utf-8")
+        console.print(f"[green]已写出[/] {out}（{len(body.splitlines())} 行）")
+        return
     table = Table(title=f"周报 {w}")
     table.add_column("段")
     table.add_column("内容")
@@ -98,7 +110,11 @@ def report(week: str = typer.Option("", help="2026-W48，默认本周"), db: Pat
 
 
 @app.command("compose")
-def compose_cmd(week: str = typer.Option("", "--week"), db: Path = typer.Option(None)) -> None:
+def compose_cmd(
+    week: str = typer.Option("", "--week"),
+    out: Path = typer.Option(None, help="写成 Markdown 文件"),
+    db: Path = typer.Option(None),
+) -> None:
     """成文并落库（有 key 走模型，否则离线模板）。"""
     s = _settings(db)
     w = week or date.today().strftime("%G-W%V")
@@ -112,6 +128,11 @@ def compose_cmd(week: str = typer.Option("", "--week"), db: Path = typer.Option(
     except ValueError as exc:
         console.print(f"[red]{exc}[/]")
         raise typer.Exit(code=2) from exc
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        console.print(f"[green]已写出[/] {out}（{len(text.splitlines())} 行）")
+        return
     console.print(text)
 
 

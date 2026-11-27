@@ -1,0 +1,25 @@
+{
+  "templates": [
+    {
+      "id": "product",
+      "name": "产品经理周报",
+      "tone": "先结论，再数据，最后说下周只做哪一件",
+      "sections": ["本周结果", "关键数据", "风险与依赖", "下周计划"],
+      "metrics": ["activation_rate", "retention_7d", "nps", "release_lead_time"]
+    },
+    {
+      "id": "ops",
+      "name": "运营周报",
+      "tone": "活动、渠道、转化分开写，数字必须带口径",
+      "sections": ["活动结果", "渠道数据", "用户反馈", "下周动作"],
+      "metrics": ["gmv", "conversion_rate", "cac", "repurchase_rate"]
+    },
+    {
+      "id": "dev",
+      "name": "研发周报",
+      "tone": "交付物、线上问题、阻塞分开写，不写“持续推进”",
+      "sections": ["交付", "线上稳定性", "阻塞", "下周排期"],
+      "metrics": ["deploy_frequency", "change_failure_rate", "mttr", "bug_close_rate"]
+    }
+  ]
+}

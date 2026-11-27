@@ -1,0 +1,16 @@
+{
+  "metrics": [
+    {"id": "activation_rate", "name": "激活率", "formula": "完成新手关键动作人数 / 新注册人数", "note": "关键动作要先定义，改定义就不能和上周比"},
+    {"id": "retention_7d", "name": "7 日留存", "formula": "第 7 天仍活跃人数 / 第 1 天新增人数", "note": "按自然日还是 24 小时口径要写清"},
+    {"id": "nps", "name": "NPS", "formula": "推荐者占比 - 贬损者占比", "note": "样本少于 50 不建议单独下结论"},
+    {"id": "release_lead_time", "name": "需求交付周期", "formula": "上线时间 - 进入开发时间", "note": "按中位数看，不被一个大需求拉偏"},
+    {"id": "gmv", "name": "GMV", "formula": "成交订单金额合计（含未付款）", "note": "必须注明是否含退款、是否含运费"},
+    {"id": "conversion_rate", "name": "支付转化率", "formula": "支付订单数 / 访问商品详情人数", "note": "分母换过就不能和上周直接比"},
+    {"id": "cac", "name": "获客成本", "formula": "渠道花费 / 新增付费用户", "note": "自然流量也要分摊，否则虚低"},
+    {"id": "repurchase_rate", "name": "复购率", "formula": "周期内买过 2 次以上人数 / 购买人数", "note": "周期要和品类匹配，快消看 30 天，家电看 180 天"},
+    {"id": "deploy_frequency", "name": "部署频率", "formula": "本周生产部署次数 / 工作日", "note": "回滚也算一次部署"},
+    {"id": "change_failure_rate", "name": "变更失败率", "formula": "导致回滚或故障的变更数 / 总变更数", "note": "只统计生产环境"},
+    {"id": "mttr", "name": "平均恢复时间", "formula": "故障恢复时间合计 / 故障次数", "note": "从告警到恢复，不含排查前等待"},
+    {"id": "bug_close_rate", "name": "缺陷关闭率", "formula": "本周关闭缺陷数 / 本周新增缺陷数", "note": "大于 100% 说明在还旧账，不代表质量变好"}
+  ]
+}

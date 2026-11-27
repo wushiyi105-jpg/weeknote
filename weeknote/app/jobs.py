@@ -17,8 +17,14 @@ def run_due(store: StorePort, settings: Settings, today: date, notifier: Notifie
     for job in store.due_jobs(today):
         body = store.get_report(job.payload)
         if body is None:
-            store.finish_job(job.id, False, "还没生成周报")
-            continue
+            from .run import compose
+
+            try:
+                _, text = compose(store, settings, job.payload)
+            except ValueError as exc:
+                store.finish_job(job.id, False, f"生成周报失败：{exc}")
+                continue
+            body = (text, 0)
         ok = notifier.send(f"周报 {job.payload}\n\n{body[0]}")
         store.finish_job(job.id, ok, "" if ok else "推送失败，等下次重试")
         sent += int(ok)
