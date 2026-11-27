@@ -10,9 +10,11 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from ..adapters.llm import build_llm
+from ..adapters.notify import WebhookNotifier
 from ..adapters.store import SqliteStore
 from ..app.jobs import enqueue_friday, run_due
-from ..app.run import build_for, compose
+from ..app.run import PROMPT, build_for, compose
 from ..config import Settings
 from ..config import settings as default_settings
 from ..doctor import main as doctor_main
@@ -101,7 +103,12 @@ def compose_cmd(week: str = typer.Option("", "--week"), db: Path = typer.Option(
     s = _settings(db)
     w = week or date.today().strftime("%G-W%V")
     try:
-        _, text = compose(_store(s), s, w)
+        _, text = compose(
+            _store(s),
+            s,
+            w,
+            build_llm(s.llm_base_url, s.llm_api_key, s.llm_model, PROMPT) if s.llm_enabled else None,
+        )
     except ValueError as exc:
         console.print(f"[red]{exc}[/]")
         raise typer.Exit(code=2) from exc
@@ -121,7 +128,7 @@ def jobs(
     store = _store(s)
     w = week or date.today().strftime("%G-W%V")
     if run:
-        n = run_due(store, s, date.today())
+        n = run_due(store, s, date.today(), WebhookNotifier(s.webhook_url))
         console.print(f"发出 {n} 条")
         return
     ok = enqueue_friday(store, w, date.today())

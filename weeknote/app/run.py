@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from pathlib import Path
 
-from ..adapters.llm import build_llm
-from ..adapters.store import SqliteStore
 from ..config import Settings
 from ..domain.engine import apply_length, build
 from ..domain.guard import allowed_numbers, check
 from ..domain.models import Report
 from ..domain.render import render
 from ..domain.rules.rollup import merge
+from ..ports import LLMPort, StorePort
 
 WEEK_RE = re.compile(r"^\d{4}-W\d{2}$")
 
@@ -39,12 +39,10 @@ def facts_text(items: list, report: Report) -> str:
     return "\n".join(lines)
 
 
-PROMPT = """你是周报写手。只能使用输入里出现的事实与数字。
-输出四段 Markdown：## 结果 / ## 进展 / ## 风险 / ## 下周，每段 1-4 条短句。
-不要编造项目名、日期、百分比；不要写"本周"以外的评价。"""
+PROMPT = (Path(__file__).resolve().parents[2] / "prompts" / "weeknote.md").read_text(encoding="utf-8")
 
 
-def build_for(store: SqliteStore, week: str, today: date | None = None) -> tuple[Report, list]:
+def build_for(store: StorePort, week: str, today: date | None = None) -> tuple[Report, list]:
     start, end = parse_week(week)
     today = today or date.today()
     history = store.list_until(end)
@@ -65,14 +63,15 @@ def build_for(store: SqliteStore, week: str, today: date | None = None) -> tuple
     return report, items
 
 
-def compose(store: SqliteStore, settings: Settings, week: str) -> tuple[Report, str]:
+def compose(
+    store: StorePort, settings: Settings, week: str, llm: LLMPort | None = None
+) -> tuple[Report, str]:
     report, items = build_for(store, week)
     allowed = allowed_numbers(items, {
         "done": report.done, "doing": report.doing, "risks": report.risks, "next": report.next,
     })
     text = report.body
-    if settings.llm_enabled:
-        llm = build_llm(settings.llm_base_url, settings.llm_api_key, settings.llm_model, PROMPT)
+    if llm is not None:
         try:
             raw = llm.write(PROMPT, facts_text(items, report))
         except Exception:  # noqa: BLE001 模型挂了不挡住出报

@@ -9,8 +9,9 @@ from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from ..adapters.llm import build_llm
 from ..adapters.store import SqliteStore
-from ..app.run import build_for, compose
+from ..app.run import PROMPT, build_for, compose
 from ..config import Settings
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[2] / "templates"))
@@ -23,6 +24,7 @@ def current_week() -> str:
 def create_app(settings: Settings, store: SqliteStore | None = None) -> FastAPI:
     app = FastAPI(title="Weeknote", version="1.0.0")
     store = store or SqliteStore(settings.db_path)
+    llm = build_llm(settings.llm_base_url, settings.llm_api_key, settings.llm_model, PROMPT) if settings.llm_enabled else None
 
     def render(request: Request, week: str, error: str = "") -> HTMLResponse:
         report, items = build_for(store, week)
@@ -57,7 +59,7 @@ def create_app(settings: Settings, store: SqliteStore | None = None) -> FastAPI:
     @app.post("/compose")
     def do_compose(week: str = Form(...)) -> RedirectResponse:
         try:
-            compose(store, settings, week)
+            compose(store, settings, week, llm)
         except ValueError:
             return RedirectResponse(url=f"/?week={current_week()}&error=week", status_code=303)
         return RedirectResponse(url=f"/?week={week}", status_code=303)
