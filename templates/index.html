@@ -1,60 +1,67 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>Weeknote · 周报</title>
-<style>
-  :root{--bg:#0d1117;--panel:#161b22;--line:#26303d;--ink:#e6edf3;--dim:#8b949e;--accent:#4f9cf9}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang SC",sans-serif}
-  .wrap{max-width:900px;margin:0 auto;padding:40px 20px 80px}
-  h1{font-size:22px;margin:0 0 4px}
-  .sub{color:var(--dim);font-size:13px;margin-bottom:22px}
-  form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
-  input,select{background:#0d1117;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:14px}
-  button{background:var(--accent);color:#0d1117;border:none;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
-  .card h2{font-size:15px;margin:0 0 8px;color:var(--accent)}
-  ul{margin:0;padding-left:18px}
-  li{margin:4px 0}
-  .finding{color:#f0883e;font-size:13px}
-  .muted{color:var(--dim);font-size:13px}
-  a{color:var(--accent);text-decoration:none;margin-right:14px}
-  .err{background:#3d1d1f;color:#ffb4b4;padding:8px 12px;border-radius:8px;margin-bottom:14px;font-size:13px}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>Weeknote</h1>
-  <div class="sub">周报 {{ week }} · {{ report.items_total }} 项 · 扣分 {{ report.penalty_total }} · 记录截止 {{ today }}</div>
+{% from "_macros.html" import shell, head, stats, card, tag, empty, note %}
+{% call shell("Weeknote", "周报", true) %}
+{{ head("周报", week ~ " · 记录截止 " ~ today) }}
 
-  {% if error %}<div class="err">输入不合法，检查周号或事项名。</div>{% endif %}
+{{ stats([
+  ("本周事项", report.items_total, "项"),
+  ("已完成", report.done|length, "项"),
+  ("风险", report.risks|length, "项"),
+  ("扣分", report.penalty_total, "")
+]) }}
 
-  <form method="post" action="/compose">
-    <input name="week" value="{{ week }}">
-    <button type="submit">生成本周周报</button>
-    <span class="muted">{% if saved %}已存 {{ saved[1] }} 分{% else %}还没成文{% endif %}</span>
+{% if error %}{{ note("输入不合法，检查周号或事项名。", true) }}{% endif %}
+
+{% call card("生成与补记") %}
+<div class="form-block">
+  <div class="form-title">生成本周周报 {% if saved %}<span class="tag tag--ok">已存 {{ saved[1] }} 分</span>{% endif %}</div>
+  <form method="post" action="/compose" class="row">
+    <div class="field"><label>周号</label><input class="input" name="week" value="{{ week }}"></div>
+    <div class="field field--auto"><button class="btn btn--primary" type="submit">生成本周周报</button></div>
   </form>
-
-  <form method="post" action="/add">
-    <input name="title" placeholder="补一条事项" style="flex:1;min-width:240px">
-    <select name="source"><option>task</option><option>git</option><option>calendar</option><option>manual</option></select>
-    <select name="status"><option>doing</option><option>done</option><option>todo</option></select>
-    <input name="day" value="{{ today }}" size="10">
-    <button class="ghost" type="submit" style="background:#21262d;color:var(--ink);border:1px solid var(--line)">记一笔</button>
-  </form>
-
-  <div class="card"><h2>结果</h2><ul>{% for x in report.done %}<li>{{ x }}</li>{% endfor %}</ul></div>
-  <div class="card"><h2>进展</h2><ul>{% for x in report.doing %}<li>{{ x }}</li>{% endfor %}</ul></div>
-  <div class="card"><h2>风险</h2><ul>{% for x in report.risks %}<li>{{ x }}</li>{% endfor %}</ul></div>
-  <div class="card"><h2>下周</h2><ul>{% for x in report.next %}<li>{{ x }}</li>{% endfor %}</ul></div>
-
-  {% if report.findings %}
-  <div class="card"><h2>扣分明细</h2>
-    {% for f in report.findings %}<div class="finding">{{ f.rule_id }} -{{ f.penalty }} · {{ f.message }}</div>{% endfor %}
-  </div>
-  {% endif %}
-
-  <p><a href="/export.md?week={{ week }}">导出 Markdown</a><a href="/health">健康检查</a></p>
 </div>
-</body>
-</html>
+<div class="form-block">
+  <div class="form-title">补一条事项</div>
+  <form method="post" action="/add" class="row">
+    <div class="field" style="flex:2 1 260px"><label>事项</label><input class="input" name="title" placeholder="补一条事项"></div>
+    <div class="field"><label>来源</label><select class="select" name="source"><option>task</option><option>git</option><option>calendar</option><option>manual</option></select></div>
+    <div class="field"><label>状态</label><select class="select" name="status"><option>doing</option><option>done</option><option>todo</option></select></div>
+    <div class="field"><label>日期</label><input class="input" name="day" value="{{ today }}"></div>
+    <div class="field field--auto"><button class="btn" type="submit">记一笔</button></div>
+  </form>
+</div>
+{% endcall %}
+
+<div class="cols section-gap">
+  <div>
+    {% call card("结果") %}
+      {% if report.done %}<div class="stack">{% for x in report.done %}<div class="list-row"><span class="t">{{ x }}</span>{{ tag("完成", "ok") }}</div>{% endfor %}</div>{% else %}{{ empty("本周还没有完成项") }}{% endif %}
+    {% endcall %}
+    {% call card("进展") %}
+      {% if report.doing %}<div class="stack">{% for x in report.doing %}<div class="list-row"><span class="t">{{ x }}</span>{{ tag("进行中", "accent") }}</div>{% endfor %}</div>{% else %}{{ empty("没有进行中的事项") }}{% endif %}
+    {% endcall %}
+  </div>
+  <div>
+    {% call card("风险") %}
+      {% if report.risks %}<div class="stack">{% for x in report.risks %}<div class="list-row"><span class="t">{{ x }}</span>{{ tag("注意", "warn") }}</div>{% endfor %}</div>{% else %}{{ empty("没有风险项") }}{% endif %}
+    {% endcall %}
+    {% call card("下周") %}
+      {% if report.next %}<div class="stack">{% for x in report.next %}<div class="list-row"><span class="t">{{ x }}</span></div>{% endfor %}</div>{% else %}{{ empty("下周计划还没写") }}{% endif %}
+    {% endcall %}
+  </div>
+</div>
+
+{% if report.findings %}
+{% call card("扣分明细", report.penalty_total ~ " 分") %}
+  <div class="stack">
+  {% for f in report.findings %}
+    <div class="list-row"><span class="t">{{ f.message }}</span>{{ tag(f.rule_id ~ " · −" ~ f.penalty, "warn") }}</div>
+  {% endfor %}
+  </div>
+{% endcall %}
+{% endif %}
+
+<div class="form-actions">
+  <a class="btn" href="/export.md?week={{ week }}">导出 Markdown</a>
+  <a class="btn btn--ghost" href="/health">健康检查</a>
+</div>
+{% endcall %}
