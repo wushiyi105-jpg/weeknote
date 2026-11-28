@@ -1,6 +1,6 @@
 {% from "_macros.html" import shell, head, stats, card, tag, empty, note %}
-{% call shell("Weeknote", "周报", true) %}
-{{ head("周报", week ~ " · 记录截止 " ~ today) }}
+{% call shell("Weeknote", "一页简报", true) %}
+{{ head("这周做了什么，下周承诺什么", week ~ " · 记录截止 " ~ today) }}
 
 {{ stats([
   ("本周事项", report.items_total, "项"),
